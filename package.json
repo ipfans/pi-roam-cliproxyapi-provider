@@ -1,5 +1,5 @@
 {
-	"name": "pi-roam-cliproxyapi",
+	"name": "pi-roam-cliproxyapi-provider",
 	"version": "0.1.0",
 	"type": "module",
 	"exports": {

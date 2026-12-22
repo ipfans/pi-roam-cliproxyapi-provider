@@ -1,4 +1,4 @@
-# CLIProxyAPI
+# pi-roam-cliproxyapi-provider
 
 **English** | [简体中文](./README.zh-Hans.md)
 
@@ -9,7 +9,7 @@ A native [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) model provi
 You need Pi Roam 1.10 or 1.11 and a running CLIProxyAPI server reachable from the Pi Roam host. The plugin does not start the gateway for you.
 
 1. As the Pi owner, open **Settings → This Pi → Plugins → Add plugin**.
-2. Enter `git:github.com/ipfans/pi-roam-cliproxyapi-provider` as the source. Install and enable **CLIProxyAPI**.
+2. Enter `git:github.com/ipfans/pi-roam-cliproxyapi-provider` as the source. Install and enable **pi-roam-cliproxyapi-provider**.
 3. In the workspace where you want to use the models, open **Settings → + New → Model provider → CLIProxyAPI**. Create the provider in **Global** to make it available to child workspaces.
 4. Enter the server address, click **Sign in**, enter your CLIProxyAPI API key, then click **Continue → Make**. The plugin verifies the key and fetches the model list when it creates the provider.
 5. Select the provider and a model in the session model picker. You can refresh the list, replace the API key, or change the service tier in the provider settings.

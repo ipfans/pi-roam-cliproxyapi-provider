@@ -1,4 +1,4 @@
-# CLIProxyAPI
+# pi-roam-cliproxyapi-provider
 
 [English](./README.md) | **简体中文**
 
@@ -9,7 +9,7 @@
 需要 Pi Roam 1.10 或 1.11，以及已启动、可从 Pi Roam 主机访问的 CLIProxyAPI。插件不启动代理服务。
 
 1. 以 Pi 所有者身份打开 **Settings → This Pi → Plugins → Add plugin**。
-2. 输入插件来源 `git:github.com/ipfans/pi-roam-cliproxyapi-provider`，安装并启用 **CLIProxyAPI**。
+2. 输入插件来源 `git:github.com/ipfans/pi-roam-cliproxyapi-provider`，安装并启用 **pi-roam-cliproxyapi-provider**。
 3. 在需要使用模型的工作区打开 **Settings → + New → Model provider → CLIProxyAPI**。在 Global 创建会让下级工作区也能使用该提供商。
 4. 填写服务器地址，点 **Sign in**，输入 CLIProxyAPI 的 API Key，点 **Continue → Make**。创建时会验证密钥并拉取模型。
 5. 在会话的模型选择器中选取刚创建的提供商和模型。可在提供商的设置中刷新列表、更换密钥或设置服务等级。
