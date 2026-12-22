@@ -1,0 +1,97 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ['v[0-9]*.[0-9]*.[0-9]*']
+  workflow_dispatch: {} # Build and inspect the package without publishing.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '26.15.1'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Check package, plugin and tag versions
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { name, version } = require('./package.json');
+          const lock = require('./package-lock.json');
+          assert.equal(name, 'pi-roam-cliproxyapi-provider');
+          assert.equal(require('./plugin.json').version, version);
+          assert.equal(lock.version, version);
+          assert.equal(lock.packages[''].version, version);
+          if (process.env.GITHUB_EVENT_NAME === 'push') {
+            assert.equal(process.env.GITHUB_REF_NAME, `v${version}`);
+          }
+          NODE
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:page
+      - name: Pack and check the distributable plugin
+        run: |
+          npm pack --ignore-scripts
+          tar -xzf ./*.tgz -C "$RUNNER_TEMP"
+          node_modules/.bin/pi-roam plugin check "$RUNNER_TEMP/package"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: '*.tgz'
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'ipfans/pi-roam-cliproxyapi-provider'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+      - name: Publish the verified tarball using npm trusted publishing
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { createHash } from 'node:crypto';
+          import { readFileSync } from 'node:fs';
+          const name = 'pi-roam-cliproxyapi-provider';
+          const version = process.env.GITHUB_REF_NAME.slice(1);
+          const file = `./${name}-${version}.tgz`;
+          const res = await fetch(`https://registry.npmjs.org/${name}/${version}`);
+          if (res.status === 404) {
+            const tag = version.includes('-') ? ['--tag', 'next'] : [];
+            execFileSync('npm', ['publish', file, '--access', 'public', '--provenance', '--ignore-scripts', ...tag], {stdio: 'inherit'});
+          } else {
+            // First release bootstrapped by a maintainer, or a retry after a successful upload.
+            if (!res.ok) throw new Error(`npm registry returned ${res.status}`);
+            const integrity = 'sha512-' + createHash('sha512').update(readFileSync(file)).digest('base64');
+            if ((await res.json()).dist.integrity !== integrity) throw new Error('Published tarball differs from this build');
+            console.log(`${name}@${version} is already published with matching integrity.`);
+          }
+          NODE
+      - run: npm dist-tag ls pi-roam-cliproxyapi-provider

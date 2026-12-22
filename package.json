@@ -21,6 +21,7 @@
 		"typescript": "7.1.1-rc"
 	},
 	"scripts": {
+		"version": "node scripts/sync-version.mjs",
 		"format": "biome check --write .",
 		"check": "tsc -p . && biome check --error-on-warnings . && pi-roam plugin check .",
 		"test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/*.test.ts\"",
@@ -36,6 +37,7 @@
 		"*.ts",
 		"*.tsx",
 		"plugin.json",
+		"tsconfig.json",
 		"README.md",
 		"README.zh-Hans.md",
 		"CHANGELOG.md",

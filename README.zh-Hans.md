@@ -9,7 +9,7 @@
 需要 Pi Roam 1.10 或 1.11，以及已启动、可从 Pi Roam 主机访问的 CLIProxyAPI。插件不启动代理服务。
 
 1. 以 Pi 所有者身份打开 **Settings → This Pi → Plugins → Add plugin**。
-2. 输入插件来源 `git:github.com/ipfans/pi-roam-cliproxyapi-provider`，安装并启用 **pi-roam-cliproxyapi-provider**。
+2. 输入插件来源 `npm:pi-roam-cliproxyapi-provider`，安装并启用 **pi-roam-cliproxyapi-provider**。
 3. 在需要使用模型的工作区打开 **Settings → + New → Model provider → CLIProxyAPI**。在 Global 创建会让下级工作区也能使用该提供商。
 4. 填写服务器地址，点 **Sign in**，输入 CLIProxyAPI 的 API Key，点 **Continue → Make**。创建时会验证密钥并拉取模型。
 5. 在会话的模型选择器中选取刚创建的提供商和模型。可在提供商的设置中刷新列表、更换密钥或设置服务等级。
@@ -17,10 +17,10 @@
 若已安装 `pi-roam` 命令，也可以用以下命令代替前两步：
 
 ```sh
-pi-roam plugin install git:github.com/ipfans/pi-roam-cliproxyapi-provider
+pi-roam plugin install npm:pi-roam-cliproxyapi-provider
 ```
 
-本地开发时，改为在项目根目录运行 `pi-roam plugin install "$PWD"`。插件直接以源码加载，无需编译。修改源码后在 Plugins 页点 **Apply**。
+如需跟踪 GitHub 默认分支而非 npm 发布版，可使用 `git:github.com/ipfans/pi-roam-cliproxyapi-provider` 作为插件来源。本地开发时，改为在项目根目录运行 `pi-roam plugin install "$PWD"`。插件直接以源码加载，无需编译。修改源码后在 Plugins 页点 **Apply**。
 
 ## 地址和接口
 
@@ -55,6 +55,12 @@ npm run test:page
 ```
 
 集成测试在临时目录运行隔离的 Pi Roam 服务器和真实会话 Worker，使用本地模拟网关验证授权、刷新、重启、密钥更换和 SSE 回复，不需要真实密钥。
+
+## 发布版本
+
+在工作区干净的 `main` 分支运行 `npm version patch`（或 `minor` / `major`），命令会同步更新包版本、插件版本和锁文件，创建提交及 `vX.Y.Z` 标签。执行 `git push --atomic origin main --follow-tags` 一起推送提交和标签。
+
+[发布工作流](https://github.com/ipfans/pi-roam-cliproxyapi-provider/actions/workflows/publish.yml) 会核对版本与标签、运行测试并检查打包后的插件。通过后，GitHub Actions 使用 OIDC 将同一个压缩包发布至 npm，并附带来源证明。正式版使用 `latest`，预发布版使用 `next`。手动运行工作流只构建，不发布。
 
 ## 许可证
 

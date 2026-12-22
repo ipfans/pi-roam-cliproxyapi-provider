@@ -9,7 +9,7 @@ A native [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) model provi
 You need Pi Roam 1.10 or 1.11 and a running CLIProxyAPI server reachable from the Pi Roam host. The plugin does not start the gateway for you.
 
 1. As the Pi owner, open **Settings → This Pi → Plugins → Add plugin**.
-2. Enter `git:github.com/ipfans/pi-roam-cliproxyapi-provider` as the source. Install and enable **pi-roam-cliproxyapi-provider**.
+2. Enter `npm:pi-roam-cliproxyapi-provider` as the source. Install and enable **pi-roam-cliproxyapi-provider**.
 3. In the workspace where you want to use the models, open **Settings → + New → Model provider → CLIProxyAPI**. Create the provider in **Global** to make it available to child workspaces.
 4. Enter the server address, click **Sign in**, enter your CLIProxyAPI API key, then click **Continue → Make**. The plugin verifies the key and fetches the model list when it creates the provider.
 5. Select the provider and a model in the session model picker. You can refresh the list, replace the API key, or change the service tier in the provider settings.
@@ -17,10 +17,10 @@ You need Pi Roam 1.10 or 1.11 and a running CLIProxyAPI server reachable from th
 If you have the `pi-roam` command installed, you can replace steps 1 and 2 with:
 
 ```sh
-pi-roam plugin install git:github.com/ipfans/pi-roam-cliproxyapi-provider
+pi-roam plugin install npm:pi-roam-cliproxyapi-provider
 ```
 
-For local development, run `pi-roam plugin install "$PWD"` from the project root instead. Pi Roam loads the plugin from source. No build step is required. After editing the source, click **Apply** on the Plugins page.
+To follow the GitHub default branch instead of npm releases, use `git:github.com/ipfans/pi-roam-cliproxyapi-provider` as the source. For local development, run `pi-roam plugin install "$PWD"` from the project root instead. Pi Roam loads the plugin from source. No build step is required. After editing the source, click **Apply** on the Plugins page.
 
 ## Server address and endpoints
 
@@ -58,6 +58,12 @@ npm run test:page
 ```
 
 The integration test runs an isolated Pi Roam server and a real session worker in a temporary directory. A local mock gateway exercises authentication, catalog refresh, server restarts, key replacement, and SSE replies. No live API key is required.
+
+## Releasing
+
+From a clean `main` checkout, run `npm version patch` (or `minor` / `major`) to update both manifests and the lockfile, commit the change, and create a `vX.Y.Z` tag. Run `git push --atomic origin main --follow-tags` to push the commit and tag together.
+
+The [publish workflow](https://github.com/ipfans/pi-roam-cliproxyapi-provider/actions/workflows/publish.yml) checks the tag against the manifests, runs the tests, and validates the packed plugin. It publishes the checked tarball to npm via GitHub OIDC with provenance. Stable releases use `latest`; prereleases use `next`. A manual workflow run only builds the tarball.
 
 ## License
 
