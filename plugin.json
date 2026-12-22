@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "com.acgso.cliproxyapi",
+	"version": "0.1.0",
+	"title": "CLIProxyAPI",
+	"description": "Discover and use CLIProxyAPI models in Pi Roam.",
+	"icon": "key",
+	"requires": ["pi.providers", "pi.auth", "pi.secrets", "pi.harness"]
+}
